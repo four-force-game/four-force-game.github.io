@@ -27,9 +27,6 @@ main{max-width:520px;margin:0 auto;padding:10px 10px 20px}
 
 /* ---------- HOME ---------- */
 .title-frame{position:relative;margin:16px 0 12px;padding:24px 12px 20px;text-align:center;border:3px double var(--gold);border-radius:10px;background:linear-gradient(180deg,#ffffff,var(--surface2));box-shadow:var(--shadow),inset 0 0 0 1px rgba(184,145,47,.35)}
-.title-frame::before,.title-frame::after{content:"";position:absolute;left:50%;margin-left:-6px;width:11px;height:11px;background:var(--gold);transform:rotate(45deg);border:2px solid #ffffff}
-.title-frame::before{top:-8px}
-.title-frame::after{bottom:-8px}
 .game-title{font-family:"Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif;font-weight:800;font-size:34px;line-height:1.25;margin:0;color:var(--title-green);letter-spacing:.08em}
 .game-subtitle{font-family:"Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif;margin:8px 0 0;font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.14em}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 12px;box-shadow:var(--shadow)}
@@ -70,6 +67,7 @@ table.records th{background:var(--surface2)}
 .stat-row .stat-val{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .danger-btn{width:100%;margin-top:10px;padding:9px;border-radius:8px;border:1px solid #b3543f;background:transparent;color:#b3543f;font-weight:700;font-size:13px;min-height:40px}
 .note-small{font-size:12px;color:var(--muted)}
+.version-line{text-align:center;font-size:11px;color:var(--muted);opacity:.75;margin:2px 0 0;font-variant-numeric:tabular-nums}
 
 /* ---------- achievements entry button (HOME) ---------- */
 .ach-entry-btn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;margin:0 0 12px;border-radius:10px;border:2px solid var(--gold);background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2b1d00;box-shadow:var(--shadow);text-align:left}
@@ -292,6 +290,7 @@ table.records th{background:var(--surface2)}
     <p class="note-small" style="margin-top:8px">戦績はこの端末のブラウザに保存されます。対戦の途中でHOMEに戻った場合は数えません。</p>
     <button type="button" class="danger-btn" id="resetRecordsBtn">戦績をリセットする</button>
   </div>
+  <p class="version-line" id="versionLine"></p>
 </section>
 
 <!-- ================= ACHIEVEMENTS ================= -->
@@ -433,7 +432,7 @@ var STATS=[
 var MAXHP=1000, STATCAP=1000;
 var MISS_DMG=30;
 var RECORD_KEY='blockGameAttackTypeRecords';
-var GAME_VERSION='v28';
+var GAME_VERSION='v29';
 var ANALYTICS_URL='https://script.google.com/macros/s/AKfycbwKhBM6P-CfEDN3X_9188NWcCLcRKNHcC2u2k34agzoFPzgF_FfNG3ANjUbOyxQOzt_JA/exec';
 var ANALYTICS_TOKEN='864b71c9aa469a8ecaef0dd7';
 
@@ -1121,6 +1120,7 @@ document.getElementById('confirmYes').addEventListener('click', function(){
 });
 document.getElementById('confirmNo').addEventListener('click', function(){ closeConfirm(); });
 
+document.getElementById('versionLine').textContent=GAME_VERSION;
 renderRecords();
 renderAchievements();
 })();
