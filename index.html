@@ -77,6 +77,10 @@ table.records th{background:var(--surface2)}
 .stat-row .stat-val{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .danger-btn{width:100%;margin-top:10px;padding:9px;border-radius:8px;border:1px solid #b3543f;background:transparent;color:#b3543f;font-weight:700;font-size:13px;min-height:40px}
 .note-small{font-size:12px;color:var(--muted)}
+.backup-btn{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--btn-bg);color:var(--ink);font-weight:700;font-size:13.5px;min-height:40px}
+.backup-text{width:100%;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.5;resize:vertical;word-break:break-all}
+.backup-status{font-size:12.5px;color:var(--accent);font-weight:700;margin:8px 0 0;min-height:18px}
+.backup-status.error{color:#b3402a}
 .version-line{text-align:center;font-size:11px;color:var(--muted);opacity:.75;margin:2px 0 0;font-variant-numeric:tabular-nums}
 
 /* ---------- achievements entry button (HOME) ---------- */
@@ -308,6 +312,15 @@ table.records th{background:var(--surface2)}
     <p class="note-small" style="margin-top:8px">戦績はこの端末のブラウザに保存されます。対戦の途中でHOMEに戻った場合は数えません。</p>
     <button type="button" class="danger-btn" id="resetRecordsBtn">戦績をリセットする</button>
   </div>
+
+  <div class="card">
+    <h2>記録のバックアップ</h2>
+    <p class="note-small" style="margin-bottom:8px">戦績と実績を1つの文字列にまとめて書き出せます。この文字列をメモなどに保存してください。機種変更や別のブラウザでも復元できます。</p>
+    <button type="button" class="backup-btn" id="backupCreateBtn">バックアップを作成</button>
+    <textarea id="backupText" class="backup-text" rows="4" aria-label="バックアップ文字列" placeholder="「バックアップを作成」を押すと、ここに文字列が表示されます。復元するときは、保存しておいた文字列をここに貼り付けてください。"></textarea>
+    <button type="button" class="backup-btn" id="backupRestoreBtn">復元する</button>
+    <p class="backup-status" id="backupStatus" aria-live="polite"></p>
+  </div>
   <p class="version-line" id="versionLine"></p>
 </section>
 
@@ -450,7 +463,7 @@ var STATS=[
 var MAXHP=1000, STATCAP=1000;
 var MISS_DMG=30;
 var RECORD_KEY='blockGameAttackTypeRecords';
-var GAME_VERSION='v33';
+var GAME_VERSION='v34';
 var ANALYTICS_URL='https://script.google.com/macros/s/AKfycbwKhBM6P-CfEDN3X_9188NWcCLcRKNHcC2u2k34agzoFPzgF_FfNG3ANjUbOyxQOzt_JA/exec';
 var ANALYTICS_TOKEN='864b71c9aa469a8ecaef0dd7';
 
@@ -1100,15 +1113,26 @@ CPU_LEVELS.forEach(function(id, idx){
    reset; 「いいえ」 closes the window and returns to HOME with nothing
    changed. Records and achievements reset independently. */
 var pendingReset=null;
+var pendingRestore=null;
 function openConfirm(kind){
   pendingReset=kind;
-  document.getElementById('confirmSub').textContent = kind==='records'
-    ? '戦績がすべて0に戻ります。（実績は残ります）'
-    : '実績の進み具合がすべて0に戻ります。（戦績は残ります）';
+  var title=document.getElementById('confirmTitle');
+  var sub=document.getElementById('confirmSub');
+  if(kind==='records'){
+    title.textContent='本当にリセットしますか？';
+    sub.textContent='戦績がすべて0に戻ります。（実績は残ります）';
+  }else if(kind==='achievements'){
+    title.textContent='本当にリセットしますか？';
+    sub.textContent='実績の進み具合がすべて0に戻ります。（戦績は残ります）';
+  }else if(kind==='restore'){
+    title.textContent='本当に復元しますか？';
+    sub.textContent='現在の記録を上書きします。（戦績と実績の両方が上書きされます）';
+  }
   document.getElementById('confirmModal').hidden=false;
 }
 function closeConfirm(){
   pendingReset=null;
+  pendingRestore=null;
   document.getElementById('confirmModal').hidden=true;
   showView('homeView');
 }
@@ -1127,10 +1151,96 @@ document.getElementById('confirmYes').addEventListener('click', function(){
     a.initialized=true;
     saveAchievements(a);
     renderAchievements();
+  }else if(pendingReset==='restore'&&pendingRestore){
+    /* overwrite both stores with the backup's contents, in the same
+       saved formats the loaders already understand */
+    try{
+      localStorage.setItem(RECORD_KEY, JSON.stringify(pendingRestore.records));
+      localStorage.setItem(ACH_KEY, JSON.stringify(pendingRestore.achievements));
+    }catch(e){}
+    renderRecords();
+    renderAchievements();
+    setBackupStatus('復元しました', false);
   }
   closeConfirm();
 });
 document.getElementById('confirmNo').addEventListener('click', function(){ closeConfirm(); });
+
+/* ---------- backup / restore ----------
+   The backup is one string: the prefix "FFBK1:" followed by the
+   Base64 of a JSON object {records: <the saved records value>,
+   achievements: <the saved achievements value>}. The saved values are
+   carried exactly as they are stored, so restoring simply writes them
+   back and the existing loaders (which merge over defaults and ignore
+   unknown fields) read them as usual. */
+var BACKUP_PREFIX='FFBK1:';
+function setBackupStatus(msg, isError){
+  var el=document.getElementById('backupStatus');
+  el.textContent=msg;
+  el.classList.toggle('error', !!isError);
+}
+function readStoredJson(key){
+  try{
+    var raw=localStorage.getItem(key);
+    if(!raw) return null;
+    var parsed=JSON.parse(raw);
+    return (parsed&&typeof parsed==='object') ? parsed : null;
+  }catch(e){ return null; }
+}
+function makeBackupString(){
+  /* fall back to the in-memory loaded data if a store was never saved */
+  var records=readStoredJson(RECORD_KEY);
+  if(!records) records={v:2, byId:loadRecords()};
+  var achievements=readStoredJson(ACH_KEY);
+  if(!achievements) achievements=loadAchievements();
+  var payload={records:records, achievements:achievements};
+  return BACKUP_PREFIX+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+}
+function parseBackupString(text){
+  if(typeof text!=='string') return null;
+  var s=text.replace(/\s+/g,'');
+  if(s.indexOf(BACKUP_PREFIX)!==0) return null;
+  var b64=s.slice(BACKUP_PREFIX.length);
+  if(!b64) return null;
+  var obj=null;
+  try{
+    obj=JSON.parse(decodeURIComponent(escape(atob(b64))));
+  }catch(e){ return null; }
+  if(!obj||typeof obj!=='object') return null;
+  if(!obj.records||typeof obj.records!=='object') return null;
+  if(!obj.achievements||typeof obj.achievements!=='object') return null;
+  /* achievements must carry its byId counters to be restorable */
+  if(!obj.achievements.byId||typeof obj.achievements.byId!=='object') return null;
+  return obj;
+}
+document.getElementById('backupCreateBtn').addEventListener('click', function(){
+  var str;
+  try{ str=makeBackupString(); }
+  catch(e){ setBackupStatus('バックアップを作成できませんでした', true); return; }
+  var ta=document.getElementById('backupText');
+  ta.value=str;
+  setBackupStatus('', false);
+  /* try to copy to the clipboard; if that is not available, the string
+     stays in the text area for manual copying */
+  function copied(){ setBackupStatus('コピーしました', false); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(str).then(copied, function(){
+      ta.focus(); ta.select();
+    });
+  }else{
+    ta.focus(); ta.select();
+  }
+});
+document.getElementById('backupRestoreBtn').addEventListener('click', function(){
+  var parsed=parseBackupString(document.getElementById('backupText').value);
+  if(!parsed){
+    setBackupStatus('バックアップの形式が正しくありません', true);
+    return;
+  }
+  setBackupStatus('', false);
+  pendingRestore=parsed;
+  openConfirm('restore');
+});
 
 document.getElementById('versionLine').textContent=GAME_VERSION;
 renderRecords();
