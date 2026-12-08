@@ -277,7 +277,7 @@ table.records th{background:var(--surface2)}
       <li>② 攻撃するブロック（行き先と同じでもOK）</li>
       <li>③ 攻撃の種類（物理攻撃／魔法攻撃）</li>
     </ul>
-    <p><b class="sub-label">攻撃の命中</b>攻撃先のブロックに相手が行っていた場合、相手は攻撃を受けます。お互いの攻撃が両方当たれば、両方とも攻撃を受けます。攻撃が当たらなかった場合も、相手がどこを攻撃したかは毎ターン分かります。攻撃が外れると、外した側が<b>30ダメージ</b>を受けます。</p>
+    <p><b class="sub-label">攻撃の命中</b>攻撃先のブロックに相手が行っていた場合、相手が攻撃を受けます(自分には当たらない)。お互いの攻撃が両方当たれば、両方とも攻撃を受けます。攻撃が当たらなかった場合も、相手がどこを攻撃したかは毎ターン分かります。攻撃が外れると、外した側が固定で<b>30ダメージ</b>を受けます。</p>
     <p><b class="sub-label">ダメージ</b>100×<span class="frac"><span class="num">攻撃力</span><span class="den">攻撃と同種の防御力</span></span><br>物理攻撃は物理防御力で、魔法攻撃は魔法防御力で受けます。</p>
     <p><b class="sub-label">能力アップ</b>攻撃の解決のあと、行ったブロックの能力が確率で上がります。上限は1000です。</p>
     <table class="growth-table">
@@ -463,7 +463,7 @@ var STATS=[
 var MAXHP=1000, STATCAP=1000;
 var MISS_DMG=30;
 var RECORD_KEY='blockGameAttackTypeRecords';
-var GAME_VERSION='v34';
+var GAME_VERSION='v35';
 var ANALYTICS_URL='https://script.google.com/macros/s/AKfycbwKhBM6P-CfEDN3X_9188NWcCLcRKNHcC2u2k34agzoFPzgF_FfNG3ANjUbOyxQOzt_JA/exec';
 var ANALYTICS_TOKEN='864b71c9aa469a8ecaef0dd7';
 
@@ -1126,7 +1126,7 @@ function openConfirm(kind){
     sub.textContent='実績の進み具合がすべて0に戻ります。（戦績は残ります）';
   }else if(kind==='restore'){
     title.textContent='本当に復元しますか？';
-    sub.textContent='現在の記録を上書きします。（戦績と実績の両方が上書きされます）';
+    sub.innerHTML='現在の記録を上書きします。<br>（戦績と実績の両方が上書きされます）';
   }
   document.getElementById('confirmModal').hidden=false;
 }
