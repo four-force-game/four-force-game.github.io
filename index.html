@@ -322,7 +322,7 @@ table.records th{background:var(--surface2)}
     </div>
     <div class="ach-total-bar"><div class="ach-total-fill" id="achTotalFill" style="width:0%"></div></div>
     <div id="achList"></div>
-    <p class="note-small" style="margin-top:8px">実績は戦績とは別に数えます。戦績をリセットしても実績は残ります。</p>
+    <p class="note-small" style="margin-top:8px">実績は戦績とは別に数えます。<br>戦績をリセットしても実績は残ります。</p>
     <button type="button" class="danger-btn" id="resetAchBtn">実績をリセットする</button>
   </div>
   <button type="button" class="big-home-btn" id="achHomeBtn" style="margin-top:0">HOMEに戻る</button>
@@ -450,7 +450,7 @@ var STATS=[
 var MAXHP=1000, STATCAP=1000;
 var MISS_DMG=30;
 var RECORD_KEY='blockGameAttackTypeRecords';
-var GAME_VERSION='v32';
+var GAME_VERSION='v33';
 var ANALYTICS_URL='https://script.google.com/macros/s/AKfycbwKhBM6P-CfEDN3X_9188NWcCLcRKNHcC2u2k34agzoFPzgF_FfNG3ANjUbOyxQOzt_JA/exec';
 var ANALYTICS_TOKEN='864b71c9aa469a8ecaef0dd7';
 
@@ -564,17 +564,11 @@ function renderRecords(){
   var winAvg = hasWin ? (Math.round(r.winTurnSum/r.winCount*10)/10).toFixed(1)+'ターン' : '-';
   var hpMax  = hasWin&&r.winHpMax!==null ? String(r.winHpMax) : '-';
   var hpAvg  = hasWin ? String(Math.round(r.winHpSum/r.winCount)) : '-';
-  var loseMin = r.loseMinTurn!==null&&r.loseMinTurn!==undefined ? r.loseMinTurn+'ターン' : '-';
-  var maxTurn = r.maxTurn!==null&&r.maxTurn!==undefined ? r.maxTurn+'ターン' : '-';
   html+='<div class="rec-sec">勝利時</div>'
     +statRow('最短勝利ターン', winMin)
     +statRow('平均勝利ターン', winAvg)
     +statRow('最大残りHP', hpMax)
-    +statRow('平均残りHP', hpAvg)
-    +'<div class="rec-sec">敗北時</div>'
-    +statRow('最短敗北ターン', loseMin)
-    +'<div class="rec-sec">勝敗を問わない</div>'
-    +statRow('最大ターン数', maxTurn);
+    +statRow('平均残りHP', hpAvg);
   document.getElementById('recordsBody').innerHTML=html;
 }
 
