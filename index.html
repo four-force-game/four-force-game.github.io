@@ -240,6 +240,28 @@ table.records th{background:var(--surface2)}
 .result-enemy-grid{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 .result-enemy-item{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1}
 .big-home-btn{width:100%;margin-top:16px;font-size:16px;font-weight:800;padding:12px;border-radius:10px;border:2px solid var(--gold);background:var(--btn-bg);color:var(--ink)}
+
+/* ---------- tutorial (HOME guide + play band) ---------- */
+.tut-guide-box{margin-top:10px;background:linear-gradient(180deg,#fdf9ea,#f8efdb);border:2px solid var(--gold);border-radius:9px;padding:12px 14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+.tut-guide-box p{margin:0 0 10px;font-weight:700}
+.tut-start-btn{width:100%;font-size:16.5px;font-weight:900;letter-spacing:.05em;padding:12px;border-radius:9px;border:2px solid #8a6d1f;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2b1d00;box-shadow:var(--shadow)}
+.tut-start-btn:active{transform:scale(.99)}
+.after-tut-note{font-weight:800;color:var(--accent);background:rgba(227,200,110,.35);border:1px solid var(--gold);border-radius:7px;padding:7px 9px}
+@keyframes detflash{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 3px rgba(184,145,47,.85),0 0 14px rgba(184,145,47,.55)}}
+.card.tut-done-flash{animation:detflash 1s ease-in-out 3}
+.tut-band{background:linear-gradient(180deg,#fdf9ea,#f8efdb);border:2px solid var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--shadow)}
+.tut-band[hidden]{display:none}
+.tut-band-label{font-size:11.5px;font-weight:800;color:#8a6d1f;letter-spacing:.14em;margin-bottom:2px}
+.tut-text{font-size:14.5px;font-weight:700;line-height:1.55;margin:0}
+.tut-action-btn{width:100%;margin-top:9px;font-size:16px;font-weight:900;letter-spacing:.05em;padding:10px;border-radius:9px;border:2px solid #8a6d1f;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2b1d00;box-shadow:var(--shadow)}
+.tut-action-btn:active{transform:scale(.99)}
+@keyframes tutpulse{0%,100%{box-shadow:0 0 0 2px rgba(184,145,47,.55),var(--shadow)}50%{box-shadow:0 0 0 4px rgba(184,145,47,.9),0 0 12px rgba(184,145,47,.55),var(--shadow)}}
+.tut-glow{border-color:var(--gold)!important;animation:tutpulse 1.2s ease-in-out infinite}
+.tut-icons-row{display:flex;gap:18px;justify-content:center;align-items:center;margin-top:9px;flex-wrap:wrap}
+.tut-icon-item{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800}
+.tut-icon-item .icon-badge{width:28px;height:28px;border-radius:7px}
+.icon-badge.tut-icon-glow{border-color:var(--gold);animation:tutpulse 1.2s ease-in-out infinite}
+.stat-cell .s-delta.tut-delta-glow{display:inline-block;padding:0 7px;border:2px solid var(--gold);border-radius:6px;background:#fdf9ea;color:var(--accent);font-weight:900;animation:tutpulse 1.2s ease-in-out infinite}
 @media (max-width:480px){
   .game-title{font-size:25px}
   .title-frame{padding:16px 8px 13px}
@@ -247,6 +269,10 @@ table.records th{background:var(--surface2)}
 @media (prefers-reduced-motion: reduce){
   .hp-fill{transition:none}
   .panel.flash .hp-bar{animation:none}
+  .tut-glow{animation:none;box-shadow:0 0 0 3px rgba(184,145,47,.85),var(--shadow)}
+  .icon-badge.tut-icon-glow{animation:none;box-shadow:0 0 0 3px rgba(184,145,47,.85)}
+  .stat-cell .s-delta.tut-delta-glow{animation:none;box-shadow:0 0 0 3px rgba(184,145,47,.85)}
+  .card.tut-done-flash{animation:none;box-shadow:0 0 0 3px rgba(184,145,47,.85)}
 }
 </style>
 </head>
@@ -279,9 +305,19 @@ table.records th{background:var(--surface2)}
       <li>② 相手への攻撃先エリア（行き先と同じでもOK）</li>
       <li>③ 攻撃の種類（物理攻撃／魔法攻撃）</li>
     </ul>
+    <p>攻撃先のエリアに相手が行っていたら攻撃が当たります。<br>相手のHP（1000）を0以下にすれば勝ちです。</p>
+    <div class="tut-guide-box">
+      <p>実際に画面を操作しながら覚えるのがおすすめです。<br>チュートリアルで流れを確認してください。</p>
+      <button type="button" class="tut-start-btn" id="tutStartBtn">チュートリアルを始める</button>
+    </div>
+  </div>
+
+  <div class="card" id="howtoDetails">
+    <h2>くわしいルール</h2>
+    <p class="after-tut-note" id="afterTutNote" hidden>チュートリアルおつかれさまでした。<br>残りの仕様はこちらです。</p>
     <p><b class="sub-label">攻撃の命中</b>攻撃先のエリアに相手が行っていた場合、相手が攻撃を受けます(自分には当たらない)。お互いの攻撃が両方当たれば、両方とも攻撃を受けます。攻撃が当たらなかった場合も、相手がどこを攻撃したかは毎ターン分かります。攻撃が外れると、外した側が固定で<b>30ダメージ</b>を受けます。</p>
     <p><b class="sub-label">ダメージ</b>100×<span class="frac"><span class="num">攻撃力</span><span class="den">攻撃と同種の防御力</span></span><br>物理攻撃は物理防御力で、魔法攻撃は魔法防御力で受けます。</p>
-    <p><b class="sub-label">能力アップ</b>攻撃の解決のあと、行ったエリアの能力が確率で上がります。上限は1000です。</p>
+    <p><b class="sub-label">能力アップ</b>攻撃の解決のあと、行ったエリアの能力が確率で上がります。<br>初期値は100で、上限は1000です。</p>
     <table class="growth-table">
       <tr class="head-row"><th>確率</th><td>10%</td><td>60%</td><td>20%</td><td>10%</td></tr>
       <tr><td class="row-label">上がり方</td><td>+0</td><td>+50</td><td>+80</td><td>+150</td></tr>
@@ -363,6 +399,13 @@ table.records th{background:var(--surface2)}
     <div class="hp-bar"><div class="hp-fill" id="cHpFill" style="width:100%"></div></div>
   </div>
 
+  <!-- Tutorial guide band (tutorial mode only) -->
+  <div class="tut-band" id="tutBand" hidden>
+    <div class="tut-band-label">チュートリアル</div>
+    <p class="tut-text" id="tutText"></p>
+    <button type="button" class="tut-action-btn" id="tutActionBtn" hidden></button>
+  </div>
+
   <!-- Event area -->
   <div class="event-area" id="eventArea"></div>
 
@@ -404,6 +447,10 @@ table.records th{background:var(--surface2)}
       <div id="resAchLines"></div>
     </div>
     <button type="button" class="big-home-btn" id="resultHomeBtn">HOMEへ戻る</button>
+    <div class="result-enemy-stats" id="resPlayerStats">
+      <div class="result-enemy-title">あなたの最終能力値</div>
+      <div class="result-enemy-grid" id="resPlayerStatsGrid"></div>
+    </div>
     <div class="result-enemy-stats" id="resEnemyStats">
       <div class="result-enemy-title" id="resEnemyStatsTitle">敵の最終能力値</div>
       <div class="result-enemy-grid" id="resEnemyStatsGrid"></div>
@@ -441,8 +488,8 @@ var ATK_IMG={ phys:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAA
 function iconBadge(kind, sm){
   return '<span class="icon-badge'+(sm?' sm':'')+'"><img src="'+ICON_IMG[kind]+'" alt="'+ICON_ALT[kind]+'"></span>';
 }
-function atkBadge(type, sm){
-  return '<span class="icon-badge'+(sm?' sm':'')+'"><img src="'+ATK_IMG[type]+'" alt="'+(type==='phys'?'物理攻撃':'魔法攻撃')+'"></span>';
+function atkBadge(type, sm, glow){
+  return '<span class="icon-badge'+(sm?' sm':'')+(glow?' tut-icon-glow':'')+'"><img src="'+ATK_IMG[type]+'" alt="'+(type==='phys'?'物理攻撃':'魔法攻撃')+'"></span>';
 }
 function targetBadge(type, side, temp){
   var col = side==='blue' ? '#1565d8' : '#d83a2e';
@@ -465,7 +512,7 @@ var STATS=[
 var MAXHP=1000, STATCAP=1000;
 var MISS_DMG=30;
 var RECORD_KEY='blockGameAttackTypeRecords';
-var GAME_VERSION='v37';
+var GAME_VERSION='v38';
 var ANALYTICS_URL='https://script.google.com/macros/s/AKfycbwKhBM6P-CfEDN3X_9188NWcCLcRKNHcC2u2k34agzoFPzgF_FfNG3ANjUbOyxQOzt_JA/exec';
 var ANALYTICS_TOKEN='864b71c9aa469a8ecaef0dd7';
 
@@ -790,10 +837,185 @@ function startGame(levelIdx){
   document.getElementById('logBox').innerHTML='';
   document.getElementById('lvLabel').textContent='／ '+enemyNameLv(G.algoId);
   document.getElementById('cpuName').textContent=enemyName(G.algoId);
+  document.getElementById('quitBtn').textContent='HOMEへ戻る';
+  document.getElementById('tutBand').hidden=true;
+  document.getElementById('afterTutNote').hidden=true;
   document.getElementById('resultGoBtn').classList.remove('show');
   addLog('対戦開始（'+enemyName(G.algoId)+'） あなたのHP1000／'+enemyName(G.algoId)+'のHP1000', true);
   showView('playView');
   renderAll();
+}
+
+/* ---------- tutorial ----------
+   A scripted 3-turn match on the normal play screen. The opponent is
+   shown as サイコロン (algoId 'high_atk' for display only) but its
+   moves come from the fixed script in cpuChoose, not from the Lv.1
+   algorithm. A tutorial match is never recorded: the finish branch in
+   resolveTurn skips records, achievements, and analytics when
+   G.tutorial is set (and the scripted HP flow cannot finish a match
+   anyway). Stages: 'intro' (welcome) -> 'select' (choosing, with the
+   scripted turns restricting which buttons are enabled) -> 'explain'
+   (post-turn messages, advanced with 次へ) -> 'end'. */
+var TUT_EXPLAIN={
+  1:[
+    '攻撃が当たりました。<br>攻撃先のエリアに相手が行っていたからです。',
+    '攻撃の種類はアイコンで分かります。物理攻撃は赤い炎の斬撃、魔法攻撃は紫の星のアイコンです。',
+    '相手の攻撃は外れたので、相手は外しダメージ30を受けました。',
+    '行ったエリアの能力が上がりました。<br>上がった量は、能力値の下に表示されます。'
+  ],
+  2:[
+    '今度は攻撃が外れました。<br>相手は別のエリアへ行っていたからです。<br>外した側は30ダメージを受けます。',
+    '相手の攻撃が当たりました。相手は、あなたが行きそうなエリアを狙ってきます。',
+    '相手がどこへ行き、どこを攻撃したかは毎ターン分かります。<br>読み合いがこのゲームの要です。'
+  ]
+};
+/* true while the tutorial is showing one specific explanation step.
+   Turn 1 step indices (see TUT_EXPLAIN[1]): 1 = attack-icon guide
+   (the damage icon in the event area glows, and both attack icons are
+   shown in the guide band), 3 = ability-up guide (the +50 style delta
+   under the player's stat value glows). */
+function tutExplainIs(turn, idx){
+  return !!(G&&G.tutorial&&G.tutStage==='explain'&&G.tutExplainTurn===turn&&G.tutExplainIdx===idx);
+}
+function startTutorial(){
+  G={
+    level:1, algoId:'high_atk', turn:1,
+    pHp:MAXHP, cHp:MAXHP,
+    pStats:newStats(), cStats:newStats(),
+    pDelta:{patk:null,satk:null,pdef:null,sdef:null},
+    pDestHist:[0,0,0,0], pTargetHist:[0,0,0,0],
+    phase:0, selDest:null, selTarget:null,
+    lastTurn:null, finished:false, recorded:false, outcome:null,
+    newAchievements:[],
+    tutorial:true, tutStage:'intro', tutExplainTurn:0, tutExplainIdx:0
+  };
+  document.getElementById('logBox').innerHTML='';
+  document.getElementById('lvLabel').textContent='／ チュートリアル';
+  document.getElementById('cpuName').textContent=enemyName('high_atk');
+  document.getElementById('quitBtn').textContent='チュートリアルをやめる';
+  document.getElementById('afterTutNote').hidden=true;
+  document.getElementById('resultGoBtn').classList.remove('show');
+  addLog('チュートリアル開始', true);
+  showView('playView');
+  renderAll();
+  renderTutGuide();
+}
+/* the block the player must tap in the scripted turns (null = free
+   choice, or not currently choosing a block) */
+function tutAllowedBlock(){
+  if(!G||!G.tutorial||G.tutStage!=='select') return null;
+  if(G.turn===1){
+    if(G.phase===0) return 0; /* 物理攻撃力 */
+    if(G.phase===1) return 1; /* 魔法攻撃力 */
+    return null;
+  }
+  if(G.turn===2){
+    if(G.phase===0) return 2; /* 物理防御力 */
+    if(G.phase===1) return 0; /* 物理攻撃力 */
+    return null;
+  }
+  return null; /* turn 3: free choice */
+}
+/* the attack type the player must pick in the scripted turns */
+function tutAllowedType(){
+  if(!G||!G.tutorial||G.tutStage!=='select'||G.phase!==2) return null;
+  if(G.turn===1||G.turn===2) return 'phys';
+  return null; /* turn 3: free choice */
+}
+function tutSelectText(){
+  if(G.turn===1){
+    if(G.phase===0) return 'まずは行き先を選びます。<br>物理攻撃力のエリアへ行きましょう。';
+    if(G.phase===1) return '次に攻撃先を選びます。<br>魔法攻撃力のエリアを攻撃しましょう。';
+    return '攻撃の種類は物理攻撃を選びましょう。';
+  }
+  if(G.turn===2){
+    if(G.phase===0) return '今度は物理防御力のエリアへ行きましょう。';
+    if(G.phase===1) return '攻撃先は物理攻撃力のエリアにしましょう。';
+    return '攻撃の種類は物理攻撃を選びましょう。';
+  }
+  return '最後は自由に選んでみましょう。相手の行き先を予想して攻撃先を決めてください。';
+}
+function renderTutGuide(){
+  var band=document.getElementById('tutBand');
+  if(!G||!G.tutorial){ band.hidden=true; return; }
+  band.hidden=false;
+  var text=document.getElementById('tutText');
+  var btn=document.getElementById('tutActionBtn');
+  btn.hidden=true;
+  btn.onclick=null;
+  if(G.tutStage==='intro'){
+    text.innerHTML='チュートリアルへようこそ。<br>実際に操作しながら流れを覚えましょう。';
+    btn.hidden=false;
+    btn.textContent='始める';
+    btn.onclick=function(){
+      G.tutStage='select';
+      renderTutGuide();
+      renderBlocks();
+    };
+  }else if(G.tutStage==='select'){
+    text.innerHTML=tutSelectText();
+  }else if(G.tutStage==='explain'){
+    var msgs=TUT_EXPLAIN[G.tutExplainTurn]||[];
+    text.innerHTML=msgs[G.tutExplainIdx]||'';
+    if(tutExplainIs(1,1)){
+      /* attack-icon step: show both attack icons in the band so the
+         magic icon (not used this turn) can be seen next to the
+         physical one that glows in the event area */
+      text.innerHTML+='<span class="tut-icons-row">'
+        +'<span class="tut-icon-item">'+atkBadge('phys')+'物理攻撃</span>'
+        +'<span class="tut-icon-item">'+atkBadge('spec')+'魔法攻撃</span>'
+        +'</span>';
+    }
+    btn.hidden=false;
+    btn.textContent='次へ';
+    btn.onclick=function(){
+      G.tutExplainIdx++;
+      if(G.tutExplainIdx>=msgs.length) G.tutStage='select';
+      renderTutGuide();
+      renderStats();
+      renderEvent();
+      renderBlocks();
+    };
+  }else if(G.tutStage==='end'){
+    text.innerHTML='チュートリアルは以上です。<br>あとは実戦で慣れていきましょう。';
+    btn.hidden=false;
+    btn.textContent='チュートリアルを終える';
+    btn.onclick=function(){ finishTutorial(); };
+  }
+}
+/* called from resolveTurn after a tutorial turn resolves */
+function tutAfterResolve(playedTurn){
+  if(playedTurn>=3){
+    G.tutStage='end';
+  }else{
+    G.tutStage='explain';
+    G.tutExplainTurn=playedTurn;
+    G.tutExplainIdx=0;
+  }
+  renderTutGuide();
+  renderStats();
+  renderEvent();
+  renderBlocks();
+}
+/* back to HOME, landing on the くわしいルール (details) card with a
+   temporary note and highlight so the remaining rules are read next */
+function finishTutorial(){
+  renderRecords();
+  renderAchievements();
+  showView('homeView');
+  var det=document.getElementById('howtoDetails');
+  var note=document.getElementById('afterTutNote');
+  if(note) note.hidden=false;
+  if(det){
+    det.classList.add('tut-done-flash');
+    setTimeout(function(){
+      det.scrollIntoView({behavior:'smooth', block:'start'});
+    }, 60);
+    setTimeout(function(){
+      det.classList.remove('tut-done-flash');
+      if(note) note.hidden=true;
+    }, 7000);
+  }
 }
 
 /* ---------- CPU ---------- */
@@ -813,6 +1035,15 @@ function pickFromCounts(counts, wantMax){
   return tied[Math.floor(Math.random()*tied.length)];
 }
 function cpuChoose(){
+  if(G.tutorial){
+    /* tutorial script: fixed moves, not the Lv.1 algorithm.
+       Block indices follow STATS order (0 物理攻撃力, 1 魔法攻撃力,
+       2 物理防御力, 3 魔法防御力). Turn 3's type is fixed to magic
+       because the enemy's 魔法攻撃力 may have grown on turn 1. */
+    if(G.turn===1) return {dest:1, target:2, type:'phys'};
+    if(G.turn===2) return {dest:3, target:2, type:'phys'};
+    return {dest:0, target:1, type:'spec'};
+  }
   var dest=randBlock(), target=randBlock(), type;
   /* attack type (shared by all current algorithms): own higher attack
      stat, ties random */
@@ -841,8 +1072,9 @@ function renderStats(){
   var html='';
   STATS.forEach(function(s){
     var d=G.pDelta[s.key];
+    var glowCls = (d!==null&&tutExplainIs(1,3)) ? ' tut-delta-glow' : '';
     var dHtml = d===null ? '<span class="s-delta zero">—</span>'
-      : (d===0 ? '<span class="s-delta zero">+0</span>' : '<span class="s-delta">+'+d+'</span>');
+      : (d===0 ? '<span class="s-delta zero'+glowCls+'">+0</span>' : '<span class="s-delta'+glowCls+'">+'+d+'</span>');
     html+='<div class="stat-cell">'+iconBadge(s.icon,true)+'<div class="s-name">'+s.name+'</div><div class="s-val">'+G.pStats[s.key]+'</div><div>'+dHtml+'</div></div>';
   });
   document.getElementById('pStats').innerHTML=html;
@@ -866,6 +1098,10 @@ function renderEvent(){
   var el=document.getElementById('eventArea');
   var lt=G.lastTurn;
   if(!lt){
+    if(G.tutorial){
+      el.innerHTML='<div class="event-headline guide">チュートリアル</div><div class="event-sub">上の案内のとおりに操作してください</div>';
+      return;
+    }
     el.innerHTML='<div class="event-headline guide">'+guideText()+'</div><div class="event-sub">①行き先 → ②攻撃先 → ③攻撃の種類 の順に選びます</div>';
     return;
   }
@@ -880,14 +1116,16 @@ function renderEvent(){
   }
   /* box for damage TO cpu (player's attack) */
   if(lt.pHit){
-    cBox='<div class="dmg-box">'+atkBadge(lt.pType)+'<span class="who">'+en+'に</span><span class="num">'+lt.dmgToCpu+'</span><span class="unit">ダメージ</span></div>';
+    cBox='<div class="dmg-box">'+atkBadge(lt.pType, false, tutExplainIs(1,1))+'<span class="who">'+en+'に</span><span class="num">'+lt.dmgToCpu+'</span><span class="unit">ダメージ</span></div>';
   }else{
     cBox='<div class="dmg-box miss"><span>あなたの攻撃は外れた</span><span class="miss-dmg">外しダメージ'+lt.pMissDmg+'</span></div>';
   }
   var html='<div class="event-headline">'+headline+'</div>'
     +'<div class="event-dmg-row">'+pBox+cBox+'</div>'
     +'<div class="event-cpu-line">'+en+'の行き先：'+STATS[lt.cDest].name+'　攻撃先：'+STATS[lt.cTarget].name+'（'+(lt.cType==='phys'?'物理':'魔法')+'攻撃）</div>';
-  if(!G.finished){
+  if(G.tutorial&&G.tutStage!=='select'){
+    html+='<div class="event-guide-line">上の案内を確認してください</div>';
+  }else if(!G.finished){
     html+='<div class="event-guide-line">ターン'+G.turn+'：'+guideText()+'</div>';
   }else{
     html+='<div class="event-guide-line">対戦が決着しました</div>';
@@ -923,7 +1161,18 @@ function renderBlocks(){
     if(G.selTarget===i) cls+=' sel-target';
     if(hitByCpu) cls+=' hit-flash';
     else if(hitByPlayer) cls+=' hit-flash-blue';
-    var dis = G.finished||G.phase===2 ? ' disabled' : '';
+    var dis;
+    if(G.tutorial){
+      /* only the scripted block can be tapped; it glows. In the free
+         turn every block is enabled and none glows. Outside the
+         'select' stage (intro / explain / end) all blocks are off. */
+      var abT=tutAllowedBlock();
+      var canTap=G.tutStage==='select'&&G.phase<2&&(abT===null||abT===i);
+      dis=canTap?'':' disabled';
+      if(canTap&&abT===i) cls+=' tut-glow';
+    }else{
+      dis = G.finished||G.phase===2 ? ' disabled' : '';
+    }
     html+='<button type="button" class="'+cls+'" data-block="'+i+'"'+dis+'>'
       +'<span class="marker-row top"><span class="marker-group"></span><span class="marker-group">'+topRight+'</span></span>'
       +'<span class="block-main">'+iconBadge(s.icon)+'<span class="block-name">'+s.name+'</span></span>'
@@ -942,8 +1191,12 @@ function renderBlocks(){
     st.classList.toggle('done', G.phase>k);
   }
   var typeDisabled = G.finished||G.phase!==2;
-  document.getElementById('atkPhysBtn').disabled=typeDisabled;
-  document.getElementById('atkSpecBtn').disabled=typeDisabled;
+  var atT = G.tutorial ? tutAllowedType() : null;
+  if(G.tutorial&&G.tutStage!=='select') typeDisabled=true;
+  document.getElementById('atkPhysBtn').disabled = typeDisabled||(atT!==null&&atT!=='phys');
+  document.getElementById('atkSpecBtn').disabled = typeDisabled||(atT!==null&&atT!=='spec');
+  document.getElementById('atkPhysBtn').classList.toggle('tut-glow', atT==='phys'&&!typeDisabled);
+  document.getElementById('atkSpecBtn').classList.toggle('tut-glow', atT==='spec'&&!typeDisabled);
   document.getElementById('resetSelBtn').disabled = G.finished||(G.selDest===null&&G.selTarget===null);
 }
 function renderAll(){ renderHp(); renderStats(); renderEvent(); renderBlocks(); }
@@ -963,15 +1216,22 @@ function typeName(t){ return t==='phys'?'物理':'魔法'; }
 function onBlockTap(e){
   if(!G||G.finished) return;
   var idx=parseInt(e.currentTarget.getAttribute('data-block'),10);
+  if(G.tutorial){
+    if(G.tutStage!=='select') return;
+    var abTap=tutAllowedBlock();
+    if(abTap!==null&&idx!==abTap) return;
+  }
   if(G.phase===0){ G.selDest=idx; G.phase=1; }
   else if(G.phase===1){ G.selTarget=idx; G.phase=2; }
   else return;
   renderEvent(); renderBlocks();
+  if(G.tutorial) renderTutGuide();
 }
 document.getElementById('resetSelBtn').addEventListener('click', function(){
   if(!G||G.finished) return;
   G.selDest=null; G.selTarget=null; G.phase=0;
   renderEvent(); renderBlocks();
+  if(G.tutorial) renderTutGuide();
 });
 document.getElementById('atkPhysBtn').innerHTML=atkBadge('phys')+'<span>物理攻撃</span>';
 document.getElementById('atkSpecBtn').innerHTML=atkBadge('spec')+'<span>魔法攻撃</span>';
@@ -1004,6 +1264,12 @@ function sendAnalytics(){
 /* ---------- turn resolution ---------- */
 function resolveTurn(pType){
   if(!G||G.finished||G.phase!==2) return;
+  if(G.tutorial){
+    if(G.tutStage!=='select') return;
+    var at0=tutAllowedType();
+    if(at0&&pType!==at0) return;
+  }
+  var playedTurn=G.turn;
   var pDest=G.selDest, pTarget=G.selTarget;
   var cpu=cpuChoose();
   var cDest=cpu.dest, cTarget=cpu.target, cType=cpu.type;
@@ -1056,7 +1322,11 @@ function resolveTurn(pType){
   /* growth for survivors: reset all deltas so only this turn's growth shows */
   G.pDelta={patk:null,satk:null,pdef:null,sdef:null};
   if(!pDead){
-    var g=rollGrowth(); var key=STATS[pDest].key;
+    var g=rollGrowth();
+    /* tutorial turn 1: the player's growth is scripted to happen so
+       the 能力アップ explanation always matches what is on screen */
+    if(G.tutorial&&playedTurn===1) g=50;
+    var key=STATS[pDest].key;
     var before=G.pStats[key];
     G.pStats[key]=Math.min(STATCAP, before+g);
     G.pDelta[key]=G.pStats[key]-before;
@@ -1080,7 +1350,7 @@ function resolveTurn(pType){
     G.finished=true;
     G.outcome = pDead&&cDead ? 'draw' : cDead ? 'win' : 'lose';
     addLog(pDead&&cDead?'両者同時に倒れた（引き分け）':cDead?en+'を倒した！':'あなたは倒れた…', true);
-    if(!G.recorded){
+    if(!G.recorded&&!G.tutorial){
       G.recorded=true;
       var rec=loadRecords(); var r=rec[G.algoId];
       r.plays++; if(G.outcome==='win')r.wins++; else if(G.outcome==='lose')r.losses++; else r.draws++;
@@ -1128,11 +1398,13 @@ function resolveTurn(pType){
       });
       sendAnalytics();
     }
-    document.getElementById('resultGoBtn').classList.add('show');
-  }else{
+    if(!G.tutorial) document.getElementById('resultGoBtn').classList.add('show');
+  }else if(!G.tutorial||playedTurn<3){
+    /* the tutorial ends after its 3rd turn instead of advancing */
     G.turn++;
   }
   renderAll();
+  if(G.tutorial) tutAfterResolve(playedTurn);
 }
 
 /* ---------- result ---------- */
@@ -1147,6 +1419,9 @@ document.getElementById('resultGoBtn').addEventListener('click', function(){
   document.getElementById('resCHpLabel').textContent=enemyName(G.algoId)+'の残りHP';
   document.getElementById('resCHp').textContent=clampHp(G.cHp);
   document.getElementById('resNote').textContent='戦績に記録されました（'+enemyNameLv(G.algoId)+'）';
+  document.getElementById('resPlayerStatsGrid').innerHTML=STATS.map(function(s){
+    return '<span class="result-enemy-item">'+iconBadge(s.icon,true)+'<span>'+G.pStats[s.key]+'</span></span>';
+  }).join('');
   document.getElementById('resEnemyStatsTitle').textContent=enemyName(G.algoId)+'の最終能力値';
   document.getElementById('resEnemyStatsGrid').innerHTML=STATS.map(function(s){
     return '<span class="result-enemy-item">'+iconBadge(s.icon,true)+'<span>'+G.cStats[s.key]+'</span></span>';
@@ -1196,6 +1471,7 @@ CPU_LEVELS.forEach(function(id, idx){
 });
 renderEnemySelection();
 document.getElementById('startBtn').addEventListener('click', function(){ startGame(selectedLevelIdx); });
+document.getElementById('tutStartBtn').addEventListener('click', function(){ startTutorial(); });
 var recTabsEl=document.getElementById('recTabs');
 CPU_LEVELS.forEach(function(id, idx){
   var b=document.createElement('button');
